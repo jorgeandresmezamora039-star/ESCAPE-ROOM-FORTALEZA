@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Fortaleza del Saber — Escape Room Educativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --gold-border: rgba(201,168,76,0.3);
+    --bg: #080f18;
+    --bg2: #0d1b2a;
+    --bg3: #111e2e;
+    --text: #e8d5a3;
+    --text-dim: #a89070;
+    --text-muted: #6b5e48;
+    --green: #4ecba0;
+    --green-dim: rgba(78,203,160,0.12);
+    --green-border: rgba(78,203,160,0.35);
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Text', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND STARS ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(201,168,76,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 60%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 45% 25%, rgba(201,168,76,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 80%, rgba(201,168,76,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 10%, rgba(201,168,76,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 45%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(201,168,76,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 85%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 50%, rgba(201,168,76,0.2) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 35% 90%, rgba(201,168,76,0.5) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    padding: 2rem 1.25rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── DECORATIVE BORDER ── */
+  .deco-border {
+    width: 100%;
+    max-width: 680px;
+    border: 0.5px solid var(--gold-border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    background: rgba(13,27,42,0.85);
+    backdrop-filter: blur(4px);
+    position: relative;
+  }
+  .deco-border::before, .deco-border::after {
+    content: '◆';
+    position: absolute;
+    color: var(--gold);
+    font-size: 10px;
+  }
+  .deco-border::before { top: -6px; left: 50%; transform: translateX(-50%); background: var(--bg2); padding: 0 8px; }
+  .deco-border::after { bottom: -6px; left: 50%; transform: translateX(-50%); background: var(--bg2); padding: 0 8px; }
+
+  /* ── TYPOGRAPHY ── */
+  .ornament {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+  .main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(26px, 6vw, 48px);
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    line-height: 1.15;
+    margin-bottom: 0.4rem;
+    text-shadow: 0 0 40px rgba(201,168,76,0.3);
+  }
+  .subtitle {
+    font-family: 'Crimson Text', serif;
+    font-size: 15px;
+    color: var(--text-dim);
+    text-align: center;
+    font-style: italic;
+    margin-bottom: 1.75rem;
+    letter-spacing: 0.5px;
+  }
+  h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── NARRATIVE BOX ── */
+  .narrative {
+    background: rgba(201,168,76,0.06);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    font-style: italic;
+    font-size: 16px;
+    color: #d4c4a0;
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-gold {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.25); }
+  .btn-ghost {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    background: transparent;
+    color: var(--gold);
+    border: 0.5px solid var(--gold-border);
+    border-radius: 8px;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-ghost:hover { background: var(--gold-dim); border-color: rgba(201,168,76,0.6); }
+  .btn-green {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    background: var(--green);
+    color: #04342c;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .btn-green:hover { background: #6eddb5; transform: translateY(-2px); }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .badge-gold { background: var(--gold-dim); color: var(--gold); border: 0.5px solid var(--gold-border); }
+  .badge-green { background: var(--green-dim); color: var(--green); border: 0.5px solid var(--green-border); }
+
+  /* ── MENU GRID ── */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin-bottom: 1.5rem;
+  }
+  .menu-btn {
+    background: rgba(201,168,76,0.06);
+    border: 0.5px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 1.1rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text);
+  }
+  .menu-btn:hover { background: rgba(201,168,76,0.14); border-color: rgba(201,168,76,0.6); transform: translateY(-2px); }
+  .menu-icon { font-size: 24px; min-width: 30px; }
+  .menu-cam { font-family: 'Cinzel', serif; font-size: 11px; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .menu-name { font-family: 'Crimson Text', serif; font-size: 15px; color: var(--text); font-style: italic; }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .opt-btn {
+    background: rgba(255,255,255,0.03);
+    border: 0.5px solid rgba(201,168,76,0.18);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-family: 'Crimson Text', serif;
+    font-size: 16px;
+    color: #d4c4a0;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.55;
+  }
+  .opt-btn:hover { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.5); color: var(--text); }
+  .opt-letter { font-family: 'Cinzel', serif; font-weight: 600; color: var(--gold); margin-right: 10px; font-size: 14px; }
+
+  /* ── ANSWER BOX ── */
+  .answer-body {
+    background: var(--green-dim);
+    border-left: 2px solid var(--green);
+    border-radius: 0 10px 10px 0;
+    padding: 1.1rem 1.25rem;
+    font-size: 16px;
+    color: #c8e6d8;
+    margin-bottom: 0.75rem;
+    line-height: 1.85;
+  }
+  .answer-ref {
+    font-size: 13px;
+    color: #7ab8a0;
+    font-style: italic;
+    padding: 0.5rem 0 0.25rem 0;
+    border-top: 0.5px solid rgba(78,203,160,0.2);
+    margin-top: 0.75rem;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.75rem;
+    justify-content: center;
+  }
+  .prog-pip {
+    width: 40px; height: 4px;
+    border-radius: 2px;
+    background: rgba(201,168,76,0.18);
+    transition: background 0.4s;
+  }
+  .prog-pip.lit { background: var(--gold); }
+
+  /* ── ACTIONS ROW ── */
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+    margin: 1.25rem auto;
+  }
+
+  /* ── OBJECTIVES LIST ── */
+  .obj-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid rgba(201,168,76,0.1);
+    font-size: 15px;
+    color: #d4c4a0;
+    line-height: 1.65;
+  }
+  .obj-item:last-child { border-bottom: none; }
+  .obj-num { font-family: 'Cinzel', serif; color: var(--gold); font-weight: 600; min-width: 22px; font-size: 14px; }
+
+  /* ── TEACHER NOTE ── */
+  .teacher-note {
+    background: rgba(201,168,76,0.05);
+    border: 0.5px solid rgba(201,168,76,0.2);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.75;
+    margin-top: 1.25rem;
+  }
+  .teacher-note strong { color: var(--gold); }
+
+  /* ── REFERENCES BOX ── */
+  .refs-box {
+    background: rgba(201,168,76,0.04);
+    border: 0.5px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 2;
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+  .refs-box strong { color: var(--gold); display: block; margin-bottom: 0.5rem; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ── FINAL TROPHY ── */
+  .trophy { font-size: 56px; text-align: center; margin-bottom: 1rem; filter: drop-shadow(0 0 16px rgba(201,168,76,0.4)); }
+
+  /* ── HORIZONTAL RULE ── */
+  hr { border: none; border-top: 0.5px solid var(--gold-border); margin: 1.25rem 0; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .deco-border { padding: 1.75rem 1.25rem; }
+    .actions { flex-direction: column; align-items: stretch; }
+    .actions button { text-align: center; }
+  }
+
+  /* ── GITHUB INSTRUCTIONS (shown only when printed or special) ── */
+  .gh-box {
+    background: rgba(13,27,42,0.9);
+    border: 0.5px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .gh-box h2 { margin-bottom: 1rem; }
+  .gh-step { display: flex; gap: 12px; margin-bottom: 0.75rem; align-items: flex-start; }
+  .gh-num { font-family: 'Cinzel', serif; color: var(--gold); font-weight: 700; min-width: 24px; }
+  .gh-code { font-family: monospace; background: rgba(201,168,76,0.1); border: 0.5px solid var(--gold-border); border-radius: 6px; padding: 2px 8px; font-size: 13px; color: var(--gold-light); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     PANTALLA 0 — PORTADA
+══════════════════════════════════ -->
+<div class="screen active" id="s-portada">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div class="ornament">✦ &nbsp; Escape Room Educativo &nbsp; ✦</div>
+    <div class="main-title">La Fortaleza<br>del Saber</div>
+    <div class="subtitle">Evaluación por Competencias · Educación Primaria · Colombia</div>
+  </div>
+  <div class="deco-border" style="max-width:560px;text-align:center;">
+    <div class="narrative" style="text-align:left;">
+      Eres un <strong style="color:var(--gold)">Guardián del Saber</strong>. La Fortaleza fue corrompida por el maleficio de la <em>Nota Única</em>, que convirtió todo aprendizaje en un simple número sin sentido pedagógico.<br><br>
+      Para romper el hechizo y restaurar la evaluación auténtica, debes superar <strong style="color:var(--gold)">4 cámaras de dilemas pedagógicos</strong>. Solo la sabiduría y el pensamiento crítico liberarán el conocimiento verdadero.
+    </div>
+    <div class="divider"></div>
+    <div class="actions" style="justify-content:center;">
+      <button class="btn-gold" onclick="go('s-objetivos')">Entrar a la Fortaleza</button>
+      <button class="btn-ghost" onclick="go('s-menu')">Ir al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PANTALLA 1 — OBJETIVOS
+══════════════════════════════════ -->
+<div class="screen" id="s-objetivos">
+  <div class="deco-border">
+    <div class="badge badge-gold">Objetivos de Aprendizaje</div>
+    <h2>¿Qué aprenderás en esta fortaleza?</h2>
+    <div class="obj-item"><span class="obj-num">1.</span><span>Analizar los dilemas pedagógicos de la evaluación por competencias en primaria colombiana, desde un enfoque crítico y reflexivo.</span></div>
+    <div class="obj-item"><span class="obj-num">2.</span><span>Evaluar la pertinencia de diferentes estrategias e instrumentos de evaluación auténtica en función de los aprendizajes esperados.</span></div>
+    <div class="obj-item"><span class="obj-num">3.</span><span>Diseñar indicadores de desempeño claros, observables y medibles para el nivel de educación primaria.</span></div>
+    <div class="obj-item"><span class="obj-num">4.</span><span>Reflexionar sobre la comunicación del aprendizaje más allá de la calificación numérica, orientando la retroalimentación hacia la acción.</span></div>
+    <div class="teacher-note">
+      <strong>Nota para el docente evaluador:</strong> Este Escape Room permite navegación completamente libre. Puedes acceder a las respuestas (Claves del Guardián) en cualquier momento desde cada cámara, sin necesidad de resolver los dilemas. Todos los contenidos son visibles sin restricciones.
+    </div>
+    <hr>
+    <div class="actions">
+      <button class="btn-gold" onclick="go('s-menu')">Comenzar la aventura</button>
+      <button class="btn-ghost" onclick="go('s-portada')">← Portada</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PANTALLA 2 — MENÚ PRINCIPAL
+══════════════════════════════════ -->
+<div class="screen" id="s-menu">
+  <div class="ornament">✦ &nbsp; Menú Principal &nbsp; ✦</div>
+  <div class="main-title" style="font-size:clamp(20px,4vw,32px);margin-bottom:0.25rem;">Elige tu Cámara</div>
+  <div class="subtitle">Acceso libre — sin orden obligatorio</div>
+  <div class="menu-grid">
+    <button class="menu-btn" onclick="go('s-cam1')">
+      <span class="menu-icon">🗺️</span>
+      <div><div class="menu-cam">Cámara 1</div><div class="menu-name">El Mapa del Saber</div></div>
+    </button>
+    <button class="menu-btn" onclick="go('s-cam2')">
+      <span class="menu-icon">🗝️</span>
+      <div><div class="menu-cam">Cámara 2</div><div class="menu-name">La Llave de las Evidencias</div></div>
+    </button>
+    <button class="menu-btn" onclick="go('s-cam3')">
+      <span class="menu-icon">🔐</span>
+      <div><div class="menu-cam">Cámara 3</div><div class="menu-name">El Código del Desempeño</div></div>
+    </button>
+    <button class="menu-btn" onclick="go('s-cam4')">
+      <span class="menu-icon">📜</span>
+      <div><div class="menu-cam">Cámara 4</div><div class="menu-name">La Bóveda del Informe</div></div>
+    </button>
+  </div>
+  <div class="actions" style="justify-content:center;">
+    <button class="btn-ghost" onclick="go('s-portada')">← Portada</button>
+    <button class="btn-ghost" onclick="go('s-final')">Ver cierre →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CÁMARA 1
+══════════════════════════════════ -->
+<div class="screen" id="s-cam1">
+  <div class="progress"><div class="prog-pip lit"></div><div class="prog-pip"></div><div class="prog-pip"></div><div class="prog-pip"></div></div>
+  <div class="deco-border">
+    <div class="badge badge-gold">🗺️ &nbsp; Cámara 1 de 4</div>
+    <h2>El Mapa del Saber</h2>
+    <div class="narrative">
+      El primer guardián te desafía: en tu clase de primaria, un estudiante comprende perfectamente el concepto de fracciones cuando lo explica con fichas, pero en el examen escrito obtiene un 2.0. <em>¿Qué revela realmente esa nota sobre su competencia matemática?</em>
+    </div>
+    <div class="options">
+      <button class="opt-btn"><span class="opt-letter">A)</span>La nota refleja fielmente su nivel de competencia matemática.</button>
+      <button class="opt-btn"><span class="opt-letter">B)</span>El estudiante necesita reforzar la escritura matemática y la presentación escrita de procedimientos.</button>
+      <button class="opt-btn"><span class="opt-letter">C)</span>El instrumento no está valorando la competencia real del estudiante, sino únicamente la forma del instrumento de evaluación.</button>
+      <button class="opt-btn"><span class="opt-letter">D)</span>El docente debe repetir el tema desde el inicio con toda la clase.</button>
+    </div>
+    <div class="actions">
+      <button class="btn-green" onclick="go('s-ans1')">Ver Clave del Guardián 🔓</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESPUESTA 1 -->
+<div class="screen" id="s-ans1">
+  <div class="deco-border" style="border-color:var(--green-border)">
+    <div class="badge badge-green">✓ &nbsp; Clave del Guardián — Cámara 1</div>
+    <h3>La respuesta más pertinente es la C</h3>
+    <div class="answer-body">
+      El instrumento de evaluación no está valorando la competencia real del estudiante. Según <strong style="color:var(--green)">Perrenoud (2004)</strong>, la evaluación por competencias exige situaciones auténticas que permitan evidenciar el desempeño real en contextos significativos. Una prueba escrita que no coincide con las condiciones en que el estudiante demuestra su saber no evalúa la competencia, sino únicamente la forma del instrumento.
+      <br><br>
+      El docente debe <strong style="color:var(--green)">diversificar las evidencias de aprendizaje</strong>: observación directa, portafolios, tareas de desempeño y autoevaluación. Esto está en consonancia con el Decreto 1290 del MEN (2009), que establece la evaluación como un proceso integral, continuo y formativo.
+      <div class="answer-ref">Referencias: Perrenoud (2004); MEN (2009), Decreto 1290.</div>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" onclick="go('s-cam2')">Siguiente cámara →</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CÁMARA 2
+══════════════════════════════════ -->
+<div class="screen" id="s-cam2">
+  <div class="progress"><div class="prog-pip lit"></div><div class="prog-pip lit"></div><div class="prog-pip"></div><div class="prog-pip"></div></div>
+  <div class="deco-border">
+    <div class="badge badge-gold">🗝️ &nbsp; Cámara 2 de 4</div>
+    <h2>La Llave de las Evidencias</h2>
+    <div class="narrative">
+      La segunda cámara guarda un secreto: debes seleccionar qué instrumento de evaluación es más auténtico para valorar si un estudiante de grado 3° comprende el concepto de <em>"comunidad"</em> en ciencias sociales.
+    </div>
+    <div class="options">
+      <button class="opt-btn"><span class="opt-letter">A)</span>Examen escrito de selección múltiple con 10 preguntas sobre la definición de comunidad.</button>
+      <button class="opt-btn"><span class="opt-letter">B)</span>El estudiante diseña un mapa de su barrio señalando los actores y espacios de su comunidad.</button>
+      <button class="opt-btn"><span class="opt-letter">C)</span>Dictado oral de la definición del concepto tomada directamente del diccionario.</button>
+      <button class="opt-btn"><span class="opt-letter">D)</span>Quiz rápido de verdadero/falso sobre características generales de las comunidades.</button>
+    </div>
+    <div class="actions">
+      <button class="btn-green" onclick="go('s-ans2')">Ver Clave del Guardián 🔓</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESPUESTA 2 -->
+<div class="screen" id="s-ans2">
+  <div class="deco-border" style="border-color:var(--green-border)">
+    <div class="badge badge-green">✓ &nbsp; Clave del Guardián — Cámara 2</div>
+    <h3>La respuesta más pertinente es la B</h3>
+    <div class="answer-body">
+      Diseñar el mapa del barrio corresponde a una <strong style="color:var(--green)">evaluación auténtica</strong> (Wiggins, 1990). El estudiante demuestra comprensión aplicada en un contexto real y significativo, evidenciando la competencia y no solo la memorización de definiciones abstractas.
+      <br><br>
+      Esta estrategia conecta con el enfoque del <strong style="color:var(--green)">MEN (2006)</strong> sobre el desarrollo de competencias ciudadanas desde la experiencia próxima del estudiante, y con el aprendizaje situado (Lave y Wenger, 1991), que propone que el conocimiento se construye en la acción dentro de comunidades de práctica reales y cercanas al aprendiz.
+      <div class="answer-ref">Referencias: MEN (2006); Lave y Wenger (1991); Wiggins (1990).</div>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" onclick="go('s-cam3')">Siguiente cámara →</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CÁMARA 3
+══════════════════════════════════ -->
+<div class="screen" id="s-cam3">
+  <div class="progress"><div class="prog-pip lit"></div><div class="prog-pip lit"></div><div class="prog-pip lit"></div><div class="prog-pip"></div></div>
+  <div class="deco-border">
+    <div class="badge badge-gold">🔐 &nbsp; Cámara 3 de 4</div>
+    <h2>El Código del Desempeño</h2>
+    <div class="narrative">
+      El tercer enigma te pone a prueba como diseñador de criterios: ¿cuál de estos indicadores de desempeño es el más preciso y útil para evaluar la <em>competencia lectora en grado 2°</em>?
+    </div>
+    <div class="options">
+      <button class="opt-btn"><span class="opt-letter">A)</span>"Lee bien."</button>
+      <button class="opt-btn"><span class="opt-letter">B)</span>"El estudiante lee textos cortos."</button>
+      <button class="opt-btn"><span class="opt-letter">C)</span>"El estudiante lee en voz alta textos narrativos cortos, identificando el personaje principal y el lugar de la historia."</button>
+      <button class="opt-btn"><span class="opt-letter">D)</span>"Demuestra comprensión lectora básica."</button>
+    </div>
+    <div class="actions">
+      <button class="btn-green" onclick="go('s-ans3')">Ver Clave del Guardián 🔓</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESPUESTA 3 -->
+<div class="screen" id="s-ans3">
+  <div class="deco-border" style="border-color:var(--green-border)">
+    <div class="badge badge-green">✓ &nbsp; Clave del Guardián — Cámara 3</div>
+    <h3>La respuesta más pertinente es la C</h3>
+    <div class="answer-body">
+      La opción C cumple los criterios de un <strong style="color:var(--green)">indicador de desempeño efectivo</strong>: es observable (lectura en voz alta), medible (identifica personaje y lugar), contextualizado (textos narrativos cortos) y describe con precisión el nivel de desempeño esperado para grado 2°.
+      <br><br>
+      Según <strong style="color:var(--green)">Black y Wiliam (1998)</strong>, los criterios de evaluación claros y compartidos con los estudiantes son fundamentales para que comprendan qué se espera de ellos y puedan autorregular su propio aprendizaje. Las opciones A y D son vagas e inobservables; la B es incompleta porque no especifica el nivel de desempeño esperado.
+      <div class="answer-ref">Referencias: Black y Wiliam (1998); Anderson et al. (2001).</div>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" onclick="go('s-cam4')">Siguiente cámara →</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CÁMARA 4
+══════════════════════════════════ -->
+<div class="screen" id="s-cam4">
+  <div class="progress"><div class="prog-pip lit"></div><div class="prog-pip lit"></div><div class="prog-pip lit"></div><div class="prog-pip lit"></div></div>
+  <div class="deco-border">
+    <div class="badge badge-gold">📜 &nbsp; Cámara 4 de 4</div>
+    <h2>La Bóveda del Informe</h2>
+    <div class="narrative">
+      La cámara final guarda el mayor tesoro: la comunicación auténtica del aprendizaje. Una madre te pregunta por el desempeño de su hijo en matemáticas. <em>¿Cuál respuesta le brinda información más útil para apoyarlo en casa?</em>
+    </div>
+    <div class="options">
+      <button class="opt-btn"><span class="opt-letter">A)</span>"Sacó 3.2 en el período."</button>
+      <button class="opt-btn"><span class="opt-letter">B)</span>"Va regular, necesita mejorar."</button>
+      <button class="opt-btn"><span class="opt-letter">C)</span>"Su hijo resuelve problemas de suma con objetos concretos, pero aún necesita apoyo para representarlos de forma simbólica. Puede practicarlo en casa usando monedas o fichas."</button>
+      <button class="opt-btn"><span class="opt-letter">D)</span>"Está en desempeño básico según el SIEE."</button>
+    </div>
+    <div class="actions">
+      <button class="btn-green" onclick="go('s-ans4')">Ver Clave del Guardián 🔓</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESPUESTA 4 -->
+<div class="screen" id="s-ans4">
+  <div class="deco-border" style="border-color:var(--green-border)">
+    <div class="badge badge-green">✓ &nbsp; Clave del Guardián — Cámara 4</div>
+    <h3>La respuesta más pertinente es la C</h3>
+    <div class="answer-body">
+      La opción C ejemplifica la <strong style="color:var(--green)">retroalimentación descriptiva orientada al aprendizaje</strong>: informa qué sabe hacer el estudiante, identifica el paso siguiente en su desarrollo y sugiere una acción concreta que la familia puede realizar en casa.
+      <br><br>
+      Según <strong style="color:var(--green)">Hattie y Timperley (2007)</strong>, la retroalimentación efectiva debe responder a tres preguntas: ¿Hacia dónde voy? ¿Cómo voy? ¿Cuál es el siguiente paso? Las opciones A y D son únicamente etiquetas numéricas o institucionales que no orientan la acción. La opción B es imprecisa y puede generar ansiedad sin ofrecer orientación pedagógica.
+      <div class="answer-ref">Referencias: Hattie y Timperley (2007); Black y Wiliam (1998); MEN (2009).</div>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" onclick="go('s-final')">¡Última cámara superada! →</button>
+      <button class="btn-ghost" onclick="go('s-menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PANTALLA FINAL
+══════════════════════════════════ -->
+<div class="screen" id="s-final">
+  <div class="deco-border" style="text-align:center;max-width:580px;">
+    <div class="trophy">🏆</div>
+    <div class="ornament">✦ &nbsp; Fortaleza Liberada &nbsp; ✦</div>
+    <div class="main-title" style="font-size:clamp(18px,4vw,28px);margin-bottom:0.5rem;">¡El maleficio de la Nota Única<br>ha sido derrotado!</div>
+    <div class="divider"></div>
+    <p style="font-size:16px;color:#d4c4a0;margin-bottom:1rem;line-height:1.85;">
+      Has demostrado que la <strong style="color:var(--gold)">evaluación auténtica, formativa y por competencias</strong> es posible en la educación primaria colombiana.<br><br>
+      Cada decisión pedagógica que tomes en tu aula — sobre los instrumentos que usas, los criterios que defines y la forma en que comunicas el aprendizaje — tiene el poder de transformar la experiencia educativa de tus estudiantes.
+    </p>
+    <p style="font-style:italic;color:var(--text-dim);font-size:15px;margin-bottom:1.5rem;">
+      "La verdadera evaluación no mide al estudiante. Lo acompaña."
+    </p>
+    <div class="refs-box">
+      <strong>Referencias del Escape Room</strong>
+      Black, P., y Wiliam, D. (1998). Assessment in Education, 5(1), 7–74.<br>
+      Hattie, J., y Timperley, H. (2007). Review of Educational Research, 77(1), 81–112.<br>
+      Lave, J., y Wenger, E. (1991). Situated learning. Cambridge University Press.<br>
+      MEN. (2006). Estándares Básicos de Competencias. Bogotá.<br>
+      MEN. (2009). Decreto 1290. Bogotá.<br>
+      Perrenoud, P. (2004). Diez nuevas competencias para enseñar. Graó.<br>
+      Wiggins, G. (1990). The case for authentic assessment. Practical Assessment, 2(2).
+    </div>
+    <div class="actions" style="justify-content:center;">
+      <button class="btn-gold" onclick="go('s-portada')">← Volver al inicio</button>
+      <button class="btn-ghost" onclick="go('s-menu')">Ir al menú</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    var t = document.getElementById(id);
+    if (t) { t.classList.add('active'); window.scrollTo(0,0); }
+  }
+</script>
+</body>
+</html>
